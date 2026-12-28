@@ -1,17 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Moderar testimonios</title><link rel="stylesheet" href="estilos.css"></head>
 <body><main class="band admin"><h1>Moderar testimonios</h1>
 <form id="acceso"><label for="clave">Clave de administrador</label><input id="clave" type="password" autocomplete="current-password" required><button class="btn">Entrar</button></form>
+<p id="corta" hidden>Tu clave es corta. Cambia ADMIN_KEY en Netlify por una de 20 caracteres o más y vuelve a publicar la web.</p>
 <p id="estado" role="status"></p><div id="lista"></div></main>
-<script>{
-const $=i=>document.getElementById(i);let clave="";
-const api=async(q,o={})=>{const r=await fetch("/api/resenas"+q,{...o,headers:{"x-admin-key":clave,"content-type":"application/json"}});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
-const el=(t,txt)=>{const e=document.createElement(t);if(txt)e.textContent=txt;return e};
-async function cargar(){try{
- const l=await api("?todas");$("acceso").hidden=true;$("estado").textContent=l.length?`${l.filter(r=>!r.aprobada).length} pendientes, ${l.filter(r=>r.aprobada).length} publicados`:"Todavía no hay testimonios";
- $("lista").replaceChildren(...l.map(r=>{const a=el("article");
-  const act=(txt,o)=>{const b=el("button",txt);b.className="btn alt";b.onclick=async()=>{b.disabled=true;try{await api("?id="+r.id,o);await cargar()}catch(e){$("estado").textContent=e.message;b.disabled=false}};return b};
-  const borrar=el("button","Borrar");borrar.className="btn alt";borrar.onclick=()=>borrar.replaceWith(act("Confirmar borrado",{method:"DELETE"}));
-  a.append(el("h3",`${r.nombre}, ${r.nota}/5 (${r.tipo})`),el("p",r.texto),act(r.aprobada?"Ocultar":"Publicar",{method:"PATCH",body:JSON.stringify({aprobada:!r.aprobada})}),borrar);return a}));
-}catch(e){$("estado").textContent=e.message}}
-$("acceso").onsubmit=e=>{e.preventDefault();clave=$("clave").value;cargar()};
-}</script></body></html>
+<script src="admin.js"></script></body></html>

@@ -113,7 +113,8 @@ function formulario(f,enviar,gracias,demo){
     catch{decir("No se ha podido enviar. Inténtalo de nuevo en unos minutos.")}
     btn.disabled=false;msg.scrollIntoView({block:"center"})});
 }
-formulario($("fc"),netlify,"Mensaje enviado. Te responderé por correo.");
+const limpiar=s=>s.replace(/\r\n?/g,"\n").replace(/[^\P{Cc}\n]/gu," ").replace(/[\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"").trim();
+formulario($("fc"),d=>netlify(Object.fromEntries(Object.entries(d).map(([k,v])=>[k,limpiar(v).slice(0,$("fc").elements[k]?.maxLength>0?$("fc").elements[k].maxLength:200)]))),"Mensaje enviado. Te responderé por correo.");
 formulario($("fr"),async d=>{
   const r=await fetch("/api/resenas",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...d,nota:+d.nota,acepta:true})});
   if(r.ok&&!d.web)netlify({"form-name":"aviso-resena",nombre:d.nombre}).catch(()=>{});
