@@ -126,7 +126,7 @@ window.INGLES = {
 
   // Pie de página
   "Entrenamiento online y presencial. Nutrición online.": "Online and in-person training. Online nutrition.",
-  "Política de privacidad": "Privacy policy",
+  "Política de privacidad y créditos": "Privacy policy and credits",
   "Responsable de los datos:": "Data controller:",
   "Correo de contacto:": "Contact email:",
   "Los datos del formulario de contacto se usan solo para responder a tu consulta. El nombre y el texto de los testimonios se publican en esta web con tu consentimiento. La base legal es tu consentimiento, que puedes retirar en cualquier momento.": "The data in the contact form is used only to answer your enquiry. The name and text of testimonials are published on this website with your consent. The legal basis is your consent, which you can withdraw at any time.",
