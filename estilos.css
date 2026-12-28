@@ -91,7 +91,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .nt{flex-direction:row-reverse;justify-content:flex-end;gap:0}.nt legend{float:none}
 .nt .op span{border-radius:var(--r);border:0;background:none!important;font-size:36px;line-height:1;padding:0 6px 0 0;color:#92694d}.nt .op:has(:checked) span,.nt .op:has(:checked)~.op span{border-radius:var(--r);color:var(--arcilla)}
 .ok{display:grid;grid-template-columns:24px 1fr;gap:12px;font-weight:400;font-size:14.5px;line-height:1.5}.ok input{width:22px;height:22px;margin:0;accent-color:var(--arcilla)}
-.trampa{position:absolute;left:-9999px}.msg{font-weight:600}.msg:empty{display:none}
+.trampa{position:absolute;left:-9999px}.msg{font-weight:600}input.mal,textarea.mal,fieldset.mal .op span{border-color:#ff9d7a;box-shadow:0 0 0 1px #ff9d7a}.nt.mal .op span{box-shadow:none;color:#ff9d7a}label.mal{color:#ffb79c}.msg:empty{display:none}
 
 .contacto{position:relative;overflow:hidden;background:#0c0908;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start}
 .contacto>div,.contacto>form{position:relative}

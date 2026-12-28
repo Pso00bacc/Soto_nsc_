@@ -32,7 +32,7 @@ function cambiarIdioma(){
   pintar();traducir();
   document.documentElement.style.visibility="";
 }
-all("[data-idioma]").forEach(b=>b.addEventListener("click",()=>{idioma=b.dataset.idioma;try{sessionStorage.idioma=idioma}catch{}cambiarIdioma()}));
+all("[data-idioma]").forEach(b=>b.addEventListener("click",()=>{idioma=b.dataset.idioma;try{sessionStorage.idioma=idioma}catch{}all(".msg").forEach(m=>{m.textContent=""});cambiarIdioma()}));
 
 const foto=(src,alt)=>{const i=el("img");i.src=src;i.alt=alt;i.onerror=()=>i.remove();return i};
 all("[data-foto]").forEach(f=>{const s=C.fotos[f.dataset.foto];if(s)f.replaceChildren(foto(s,["portada","retrato"].includes(f.dataset.foto)?C.nombre:f.dataset.alt||""))});
@@ -82,16 +82,36 @@ if(!previa)fetch("/api/resenas").then(r=>r.ok?r.json():Promise.reject()).then(d=
 
 // Formularios. El borrador se conserva si se recarga la página.
 const netlify=d=>fetch("/",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams(d)});
+// Campos sin rellenar o mal escritos: los marca y devuelve qué falta. No depende del aviso del navegador, que en algunos móviles no se ve.
+function revisar(f){
+  all(".mal",f).forEach(e=>{e.classList.remove("mal");e.removeAttribute("aria-invalid")});
+  const faltan=[],vistos=new Set();let primero;
+  for(const c of all("input:not([type=hidden]):not(.trampa),textarea",f)){
+    const corto=c.minLength>0&&c.value.trim().length<c.minLength,vacio=c.required&&c.type!=="radio"&&c.type!=="checkbox"&&!c.value.trim();
+    if((c.validity.valid&&!corto&&!vacio)||vistos.has(c.name))continue;
+    vistos.add(c.name);primero??=c;
+    (c.type==="radio"?c.closest("fieldset"):c.type==="checkbox"?c.closest("label"):c).classList.add("mal");c.setAttribute("aria-invalid","true");
+    faltan.push(c.type==="radio"?`${t("elegir una opción en")} “${c.closest("fieldset").querySelector("legend").textContent}”`:
+      c.type==="checkbox"?t("marcar la casilla de privacidad"):
+      c.type==="email"&&c.value?t("un correo válido"):
+      corto&&c.value.trim()?t("tu experiencia con al menos 10 letras"):f.querySelector(`label[for=${c.id}]`).textContent);
+  }
+  primero?.focus({preventScroll:true});
+  return faltan;
+}
 function formulario(f,enviar,gracias,demo){
+  f.noValidate=true;
   const k="borrador-"+f.id,campos=all("input:not([type=hidden]),textarea",f),msg=f.querySelector(".msg"),btn=f.querySelector("button"),decir=s=>{msg.textContent=s;traducir(msg)};
   try{const g=JSON.parse(sessionStorage[k]||"{}");campos.forEach(c=>{if(c.id in g)/radio|checkbox/.test(c.type)?c.checked=g[c.id]:c.value=g[c.id]})}catch{}
-  f.addEventListener("input",()=>{msg.textContent="";try{sessionStorage[k]=JSON.stringify(Object.fromEntries(campos.map(c=>[c.id,/radio|checkbox/.test(c.type)?c.checked:c.value])))}catch{}});
-  f.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));btn.disabled=true;decir("Enviando…");
+  f.addEventListener("input",e=>{msg.textContent="";const m=e.target.closest(".mal");if(m){m.classList.remove("mal");all("[aria-invalid]",f).forEach(x=>{if(x===m||m.contains(x))x.removeAttribute("aria-invalid")})}try{sessionStorage[k]=JSON.stringify(Object.fromEntries(campos.map(c=>[c.id,/radio|checkbox/.test(c.type)?c.checked:c.value])))}catch{}});
+  f.addEventListener("submit",async e=>{e.preventDefault();
+    const faltan=revisar(f);if(faltan.length){msg.textContent=`${t("No se ha enviado. Falta:")} ${faltan.join(", ")}.`;msg.scrollIntoView({block:"center"});return}
+    const d=Object.fromEntries(new FormData(f));btn.disabled=true;decir("Enviando…");
     try{if(previa)demo?.(d);else if(!(await enviar(d)).ok)throw 0;
       f.reset();try{sessionStorage.removeItem(k)}catch{}
       decir(previa?"Vista previa: no se ha enviado nada. Funcionará cuando la web esté publicada.":gracias)}
     catch{decir("No se ha podido enviar. Inténtalo de nuevo en unos minutos.")}
-    btn.disabled=false});
+    btn.disabled=false;msg.scrollIntoView({block:"center"})});
 }
 formulario($("fc"),netlify,"Mensaje enviado. Te responderé por correo.");
 formulario($("fr"),async d=>{
