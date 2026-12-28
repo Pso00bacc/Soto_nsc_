@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Pablo Soto</title>
+<meta name="claude:search" content="Web de marca personal de un entrenador y dietista, en negros y marrones, con ventanas emergentes. Separa entrenamiento online y presencial de la nutrición online, y tiene testimonios y formulario de contacto. Se abre en inglés y se puede cambiar a español. Landing page de entrenador personal.">
+<meta name="description" content="Pablo Soto, trainer and nutrition coach. Online and in-person training, and online nutrition.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="estilos.css">
+<script>/* evita que se vea un instante en español antes de traducir */{const r=document.documentElement;r.style.visibility="hidden";setTimeout(()=>{r.style.visibility=""},2000)}</script></head><body>
+<div class="aviso" id="borrador" hidden><p>Borrador: el detalle de cada servicio es una propuesta por confirmar.</p></div>
+<header><a class="marca" href="#inicio"><img src="img/avatar.jpg" alt="" width="44" height="44"><span data-nombre>Pablo Soto</span></a>
+<nav aria-label="Principal"><a href="#entreno">Entrenamiento</a><a href="#nutricion">Nutrición</a><a href="#videos" data-videos hidden>Vídeos</a><a href="#sobre">Sobre mí</a><a href="#testimonios">Testimonios</a></nav>
+<div class="idioma" role="group" aria-label="Idioma"><button data-idioma="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button data-idioma="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+<a class="btn" href="#contacto">Contacto</a></header>
+<main>
+<section class="band hero" id="inicio"><div><h1>Entrenador y dietista</h1>
+<p>Entrena conmigo online o en persona, y ordena tu alimentación a distancia. Cada servicio por separado o los dos a la vez.</p>
+<div class="acc"><a class="btn" href="#contacto">Pedir información</a><a class="btn alt" href="#videos" data-videos hidden>Ver vídeos</a></div></div>
+<figure class="hf" data-foto="portada"></figure></section>
+
+<section class="band entreno" id="entreno"><div class="cab"><h2>Entrenamiento</h2><p>Todo adaptado a tus necesidades y posibilidades. Elige si entrenas conmigo delante o a distancia.</p></div>
+<div class="duo"><button data-ventana="v-online"><figure data-foto="online"></figure><span class="tx"><b>Online</b><span>Tu programa y mis correcciones, entrenes donde entrenes.</span><u>Ver cómo funciona</u></span></button>
+<button data-ventana="v-presencial"><figure data-foto="presencial"></figure><span class="tx"><b>Presencial</b><span>Sesiones conmigo en el gimnasio, ejercicio a ejercicio.</span><u>Ver cómo funciona</u></span></button></div></section>
+
+<section class="lema"><img src="img/patada.jpg" alt="Pablo Soto dando una patada al saco" width="1135" height="2000" loading="lazy"><div><blockquote>No buscamos perfección, buscamos eficiencia y eficacia.</blockquote><p>Entrenamientos adaptados a lo que necesitas y a lo que puedes hacer hoy.</p><a class="btn" href="#contacto" data-interes="entreno-presencial">Entrenar conmigo</a></div></section>
+
+<section class="band nutri" id="nutricion"><div class="cab"><h2>Nutrición online</h2><p>Comer bien con tu horario, tus gustos y tu presupuesto. Un plan que puedas mantener.</p></div>
+<div class="ng"><div class="n"><figure class="slot" data-foto="nutricion1" data-alt="Chuletón a la brasa cortado sobre una tabla de madera"></figure><h3>Plan personalizado</h3><p>Menús hechos a partir de tu rutina, tus preferencias y tu objetivo.</p></div>
+<div class="n"><figure class="slot" data-foto="nutricion2" data-alt="Huevo frito con la yema brillante sobre fondo negro"></figure><h3>Seguimiento</h3><p>Revisiones periódicas para ver qué funciona y corregir lo que no.</p></div>
+<div class="n"><figure class="slot" data-foto="nutricion3" data-alt="Espárragos verdes a la parrilla"></figure><h3>Educación alimentaria</h3><p>Aprende a comprar, organizar la semana y comer fuera sin depender de un menú.</p></div></div>
+<div class="acc"><a class="btn" href="#contacto" data-interes="nutricion">Pedir información de nutrición</a><button class="btn alt" data-ventana="v-nutricion">Ver cómo funciona</button></div></section>
+
+<section class="band videos" id="videos" data-videos hidden><div class="vh"><div><h2>Entrenando con mis clientes</h2><p>Sesiones reales, para que veas cómo trabajo.</p></div><div class="fl"><button class="btn alt" id="ant" aria-label="Vídeos anteriores">←</button><button class="btn alt" id="sig" aria-label="Vídeos siguientes">→</button></div></div><div class="carril" id="carril" tabindex="0" aria-label="Vídeos"></div></section>
+
+<section class="band sobre" id="sobre"><figure class="slot" data-foto="retrato"></figure><div><h2>Sobre mí</h2><p class="pilares">Dios + Ejercicio + Alimentación</p><p class="sub">Los 3 pilares fundamentales de la salud.</p>
+<p>Si sigues buscando ese cambio físico, volver a entrenar después de una lesión o simplemente mejorar tu salud, tengo la clave para ello, ya que yo mismo he pasado por cada una de esas 3 fases.</p>
+<p>Mi forma de entrenar es sencilla: entrenamientos en gimnasio, adaptándolo todo a las necesidades y posibilidades de mis clientes. No buscamos perfección, buscamos eficiencia y eficacia.</p>
+<h3 class="tit">Titulación</h3><ul class="titulos"><li><b>Técnico Superior en Dietética</b><span>Instituto MEDAC, Madrid</span></li><li><b>Instructor fitness</b><span>International Fitness Alliance (IFA)</span></li></ul>
+<dl><div><dt>Entrenamiento</dt><dd>Online y presencial</dd></div><div><dt>Nutrición</dt><dd>Online</dd></div></dl></div></section>
+
+<section class="band resenas" id="testimonios"><div class="cab"><h2>Testimonios</h2><p>Opiniones de personas que han trabajado conmigo. Si eres una de ellas, cuenta tu experiencia.</p></div>
+<div class="rg"><div><div class="filtros" id="filtros"><button class="btn alt" aria-pressed="true" data-f="">Todos</button><button class="btn alt" aria-pressed="false" data-f="entreno">Entrenamiento</button><button class="btn alt" aria-pressed="false" data-f="nutricion">Nutrición</button></div><div id="lr" aria-live="polite"></div></div>
+<form class="caja" id="fr"><h3>Escribe tu testimonio</h3>
+<fieldset class="nt"><legend>Valoración</legend><label class="op"><input type="radio" name="nota" value="5" id="n5" required aria-label="5 estrellas"><span>★</span></label><label class="op"><input type="radio" name="nota" value="4" id="n4" aria-label="4 estrellas"><span>★</span></label><label class="op"><input type="radio" name="nota" value="3" id="n3" aria-label="3 estrellas"><span>★</span></label><label class="op"><input type="radio" name="nota" value="2" id="n2" aria-label="2 estrellas"><span>★</span></label><label class="op"><input type="radio" name="nota" value="1" id="n1" aria-label="1 estrella"><span>★</span></label></fieldset>
+<fieldset><legend>¿Qué hiciste conmigo?</legend><label class="op"><input type="radio" name="tipo" value="entreno" id="t1" required><span>Entrenamiento</span></label><label class="op"><input type="radio" name="tipo" value="nutricion" id="t2"><span>Nutrición</span></label><label class="op"><input type="radio" name="tipo" value="ambos" id="t3"><span>Ambos</span></label></fieldset>
+<label for="rn">Nombre</label><input id="rn" name="nombre" maxlength="60" autocomplete="name" required>
+<label for="rt">Tu experiencia</label><textarea id="rt" name="texto" minlength="10" maxlength="1000" required></textarea>
+<input class="trampa" name="web" id="rw" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="ok"><input type="checkbox" name="acepta" id="ra" required><span>Acepto que mi nombre y mi testimonio se publiquen en esta web, según la <a href="#privacidad">política de privacidad</a>.</span></label>
+<button class="btn">Enviar testimonio</button><p class="msg" role="status"></p></form></div></section>
+
+<section class="band contacto" id="contacto"><figure class="cf" data-foto="contacto"></figure><div><h2>Pide información</h2><p>Cuéntame qué buscas y te respondo por correo con las opciones que encajan contigo.</p><div class="acc" id="redes"></div></div>
+<form class="caja" id="fc" name="contacto" method="POST" data-netlify="true" netlify-honeypot="web"><input type="hidden" name="form-name" value="contacto"><input type="hidden" name="idioma" value="es" id="ci">
+<fieldset><legend>Me interesa</legend><label class="op"><input type="radio" name="interes" value="entreno-online" id="i1" required><span>Entreno online</span></label><label class="op"><input type="radio" name="interes" value="entreno-presencial" id="i2"><span>Entreno presencial</span></label><label class="op"><input type="radio" name="interes" value="nutricion" id="i3"><span>Nutrición online</span></label><label class="op"><input type="radio" name="interes" value="ambos" id="i4"><span>Entreno y nutrición</span></label></fieldset>
+<div class="dos"><div><label for="cn">Nombre</label><input id="cn" name="nombre" autocomplete="name" required></div><div><label for="ce1">Correo</label><input id="ce1" type="email" name="email" autocomplete="email" required></div></div>
+<div class="dos"><div><label for="ct">Teléfono (opcional)</label><input id="ct" type="tel" name="telefono" autocomplete="tel"></div><div><label for="cc">Ciudad (opcional)</label><input id="cc" name="ciudad" autocomplete="address-level2"></div></div>
+<label for="cm">Mensaje</label><textarea id="cm" name="mensaje" required></textarea>
+<input class="trampa" name="web" id="cw" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="ok"><input type="checkbox" name="acepta" id="ca" required><span>He leído y acepto la <a href="#privacidad">política de privacidad</a>.</span></label>
+<button class="btn">Enviar mensaje</button><p class="msg" role="status"></p></form></section>
+<form name="aviso-resena" data-netlify="true" hidden><input name="nombre"></form>
+</main>
+<footer><div class="pie"><a class="marca" href="#inicio" data-nombre>Pablo Soto</a><span>Entrenamiento online y presencial. Nutrición online.</span><a id="ig" hidden target="_blank" rel="noopener">Instagram</a></div>
+<details id="privacidad"><summary>Política de privacidad</summary>
+<p><span>Responsable de los datos:</span> <span data-sin-traducir>Pablo Soto Ortiz</span>. <span>Correo de contacto:</span> <a href="mailto:pso00bacc@gmail.com" data-sin-traducir>pso00bacc@gmail.com</a></p>
+<p>Los datos del formulario de contacto se usan solo para responder a tu consulta. El nombre y el texto de los testimonios se publican en esta web con tu consentimiento. La base legal es tu consentimiento, que puedes retirar en cualquier momento.</p>
+<p>La web y los formularios se alojan en Netlify, que trata los datos por cuenta del responsable. Puedes pedir el acceso, la rectificación o la supresión de tus datos escribiendo al responsable, y reclamar ante la autoridad de protección de datos que corresponda. No incluyas datos médicos en los formularios.</p></details>
+<p class="cred">Fotos de comida, recortadas y con el color ajustado, bajo licencia <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>: <a href="https://www.flickr.com/photos/pug_girl/9264832486">Giant Steak, de Pug Girl</a>; <a href="https://www.flickr.com/photos/54423233@N05/13916201522">Fried Egg, de Matthew Murdoch</a>; <a href="https://www.flickr.com/photos/sheriwetherell/2714427783">IMG_8076, de Sheri Wetherell</a>.</p></footer>
+<dialog class="ventana" id="v-online" aria-labelledby="v-online-t"><form method="dialog"><button class="x" aria-label="Cerrar">×</button></form><h2 id="v-online-t">Entrenamiento online</h2><p>Entrenas donde estés, con un programa hecho para ti.</p><ol><li>Me cuentas tu objetivo, tu nivel, tu material y los días que tienes.</li><li>Recibes tu programa semanal.</li><li>Me mandas vídeos de tus ejercicios y te corrijo la técnica.</li><li>Ajusto el programa según tu progreso.</li></ol><a class="btn" href="#contacto" data-interes="entreno-online">Pedir entreno online</a></dialog>
+<dialog class="ventana" id="v-presencial" aria-labelledby="v-presencial-t"><form method="dialog"><button class="x" aria-label="Cerrar">×</button></form><h2 id="v-presencial-t">Entrenamiento presencial</h2><p>Sesiones en gimnasio, conmigo al lado.</p><ol><li>Me escribes con tu ciudad y tus fechas, y te digo si coincidimos.</li><li>Vemos tu punto de partida y tu objetivo.</li><li>Entrenamos corrigiendo cada ejercicio en el momento.</li><li>Adapto las cargas según respondas.</li></ol><a class="btn" href="#contacto" data-interes="entreno-presencial">Pedir entreno presencial</a></dialog>
+<dialog class="ventana" id="v-nutricion" aria-labelledby="v-nutricion-t"><form method="dialog"><button class="x" aria-label="Cerrar">×</button></form><h2 id="v-nutricion-t">Nutrición online</h2><p>Tu alimentación, organizada a distancia.</p><ol><li>Me cuentas tus horarios, tus gustos y tu objetivo.</li><li>Recibes un plan que encaja con tu día a día.</li><li>Lo revisamos periódicamente y cambiamos lo que no funcione.</li></ol><a class="btn" href="#contacto" data-interes="nutricion">Pedir nutrición online</a></dialog>
+<script src="config.js"></script><script src="idiomas.js"></script><script src="app.js"></script></body></html>
