@@ -5,10 +5,10 @@
 - `idiomas.js`: la traducción al inglés de cada texto. Si cambias un texto en español, cámbialo también ahí. La web se abre en inglés; para compartirla en español, añade `?lang=es` a la dirección.
 - `admin.html`: página privada para publicar, ocultar o borrar testimonios.
 
-## Publicar en Netlify
+## Publicación en Netlify
 
-1. Sube esta carpeta a un repositorio de GitHub e impórtalo en Netlify. No sirve arrastrar la carpeta: los testimonios necesitan una función de servidor.
-2. En la configuración del proyecto, crea la variable de entorno `ADMIN_KEY` con una clave larga. Es la de `admin.html`.
-3. En la sección Forms, activa la detección de formularios y vuelve a desplegar.
-4. En las notificaciones de formularios, añade tu correo para `contacto` y `aviso-resena`.
-5. Haz un envío de prueba de cada formulario.
+Dirección: https://soto-nsc.netlify.app. Cada cambio en la rama `main` se publica solo.
+
+- Testimonios: se aprueban en `/admin.html` con la clave guardada en la variable `ADMIN_KEY`.
+- Formularios: necesitan "Form detection" activado. Los avisos por correo se configuran para `contacto` y `aviso-resena`.
+- Un cambio en las variables o en la detección de formularios solo se aplica al volver a publicar.
