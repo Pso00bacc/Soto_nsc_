@@ -12,3 +12,4 @@ Dirección: https://soto-nsc.netlify.app. Cada cambio en la rama `main` se publi
 - Testimonios: se aprueban en `/admin.html` con la clave guardada en la variable `ADMIN_KEY`.
 - Formularios: necesitan "Form detection" activado. Los avisos por correo se configuran para `contacto` y `aviso-resena`.
 - Un cambio en las variables o en la detección de formularios solo se aplica al volver a publicar.
+- No uses "Delete forms" en Netlify: elimina el formulario entero y la web deja de poder enviar mensajes (error 404) hasta que se vuelve a publicar. Para borrar un mensaje, usa sus tres puntos.
