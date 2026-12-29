@@ -107,7 +107,7 @@ export default async (req, context) => {
     return json(
       todas
         ? filas
-        : filas.filter((r) => r.aprobada).map(({ nombre, texto, nota, tipo, fecha }) => ({ nombre, texto, nota, tipo, fecha }))
+        : filas.filter((r) => r.aprobada).map(({ nombre, texto, tipo, fecha }) => ({ nombre, texto, tipo, fecha }))
     );
   }
 
@@ -120,15 +120,14 @@ export default async (req, context) => {
     if (d.web) return json({ ok: true }); // trampa para robots
     const nombre = limpiar(d.nombre);
     const texto = limpiar(d.texto, true);
-    const nota = d.nota;
     if (!nombre || nombre.length > 60 || texto.length < 10 || texto.length > 1000 ||
-        !Number.isInteger(nota) || nota < 1 || nota > 5 || !TIPOS.includes(d.tipo) || d.acepta !== true)
+        !TIPOS.includes(d.tipo) || d.acepta !== true)
       return json({ error: "Revisa los campos" }, 400);
     if ((await intento("envio", ip)).pasado) return json({ error: "Demasiados envíos. Espera unos minutos." }, 429);
     if ((await leerTodas()).filter((r) => !r.aprobada).length >= MAX_PENDIENTES)
       return json({ error: "Ahora no se admiten más testimonios" }, 503);
     const id = randomUUID();
-    await store.setJSON(id, { id, nombre, texto, nota, tipo: d.tipo, fecha: new Date().toISOString(), aprobada: false });
+    await store.setJSON(id, { id, nombre, texto, tipo: d.tipo, fecha: new Date().toISOString(), aprobada: false });
     return json({ ok: true }, 201);
   }
 

@@ -78,9 +78,8 @@ function pintar(){
   if(!v.length){const d=el("div","","vacio");
     d.append(el("h3",fallo?"No se han podido cargar los testimonios":"Todavía no hay testimonios aquí"),el("p",fallo?"Recarga la página para volver a intentarlo.":"¿Has trabajado conmigo? El tuyo puede ser el primero."));
     $("lr").replaceChildren(d);traducir($("lr"));return}
-  $("lr").replaceChildren(...v.map(r=>{const a=el("article"),e=el("div","★".repeat(r.nota)+"☆".repeat(5-r.nota),"est");
-    e.setAttribute("role","img");e.setAttribute("aria-label",idioma==="en"?`${r.nota} out of 5 stars`:`${r.nota} de 5 estrellas`);
-    a.append(e,el("p",r.texto,"t"),el("small",`${r.nombre}, ${t(TIPO[r.tipo])}, ${new Date(r.fecha).toLocaleDateString(idioma==="en"?"en-GB":"es-ES",{month:"long",year:"numeric"})}`));a.dataset.sinTraducir="";return a}));
+  $("lr").replaceChildren(...v.map(r=>{const a=el("article");
+    a.append(el("p",r.texto,"t"),el("small",`${r.nombre}, ${t(TIPO[r.tipo])}, ${new Date(r.fecha).toLocaleDateString(idioma==="en"?"en-GB":"es-ES",{month:"long",year:"numeric"})}`));a.dataset.sinTraducir="";return a}));
 }
 $("filtros").onclick=e=>{const b=e.target.closest("button");if(!b)return;filtro=b.dataset.f;all("button",$("filtros")).forEach(x=>x.setAttribute("aria-pressed",x===b));pintar()};
 if(!previa)fetch("/api/resenas").then(r=>r.ok?r.json():Promise.reject()).then(d=>{lista=d},()=>{fallo=true}).then(pintar);
@@ -121,10 +120,10 @@ function formulario(f,enviar,gracias,demo){
 const limpiar=s=>s.replace(/\r\n?/g,"\n").replace(/[^\P{Cc}\n]/gu," ").replace(/[\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"").trim();
 formulario($("fc"),d=>netlify(Object.fromEntries(Object.entries(d).map(([k,v])=>[k,limpiar(v).slice(0,$("fc").elements[k]?.maxLength>0?$("fc").elements[k].maxLength:200)]))),"Mensaje enviado. Te responderé por correo.");
 formulario($("fr"),async d=>{
-  const r=await fetch("/api/resenas",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...d,nota:+d.nota,acepta:true})});
+  const r=await fetch("/api/resenas",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...d,acepta:true})});
   if(r.ok&&!d.web)netlify({"form-name":"aviso-resena",nombre:d.nombre}).catch(()=>{});
   return r},"Gracias. Tu testimonio se publicará cuando lo revise.",
-  d=>{lista.unshift({...d,nota:+d.nota,fecha:new Date().toISOString()});pintar()});
+  d=>{lista.unshift({...d,fecha:new Date().toISOString()});pintar()});
 
 cambiarIdioma();
 }

@@ -63,9 +63,8 @@ window.INGLES = {
   // Testimonios
   "Opiniones de personas que han trabajado conmigo. Si eres una de ellas, cuenta tu experiencia.": "Feedback from people who have worked with me. If you are one of them, share your experience.",
   "Todos": "All",
+  "Pablo Soto supervisa el ejercicio de una clienta en el gimnasio": "Pablo Soto supervising a client’s exercise at the gym",
   "Escribe tu testimonio": "Write your testimonial",
-  "Valoración": "Rating",
-  "5 estrellas": "5 stars", "4 estrellas": "4 stars", "3 estrellas": "3 stars", "2 estrellas": "2 stars", "1 estrella": "1 star",
   "¿Qué hiciste conmigo?": "What did you do with me?",
   "Ambos": "Both",
   "Entrenamiento y nutrición": "Training and nutrition",

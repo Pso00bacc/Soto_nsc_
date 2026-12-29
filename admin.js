@@ -7,7 +7,7 @@ async function cargar(){try{
  $("lista").replaceChildren(...l.map(r=>{const a=el("article");
   const act=(txt,o)=>{const b=el("button",txt);b.className="btn alt";b.onclick=async()=>{b.disabled=true;try{await api("?id="+r.id,o);await cargar()}catch(e){$("estado").textContent=e.message;b.disabled=false}};return b};
   const borrar=el("button","Borrar");borrar.className="btn alt";borrar.onclick=()=>borrar.replaceWith(act("Confirmar borrado",{method:"DELETE"}));
-  a.append(el("h3",`${r.nombre}, ${r.nota}/5 (${r.tipo})`),el("p",r.texto),act(r.aprobada?"Ocultar":"Publicar",{method:"PATCH",body:JSON.stringify({aprobada:!r.aprobada})}),borrar);return a}));
+  a.append(el("h3",`${r.nombre} (${r.tipo})`),el("p",r.texto),act(r.aprobada?"Ocultar":"Publicar",{method:"PATCH",body:JSON.stringify({aprobada:!r.aprobada})}),borrar);return a}));
 }catch(e){$("estado").textContent=e.message}}
 $("acceso").onsubmit=e=>{e.preventDefault();clave=$("clave").value;cargar()};
 }
