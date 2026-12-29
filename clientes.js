@@ -1,7 +1,7 @@
 {
 const{el,api,ejercicio,imagen,previa,limpiar}=AREA,$=i=>document.getElementById(i);
-const T={es:{t:"Área de clientes",i:"Escribe el código que te ha dado Pablo para ver tu rutina.",c:"Código personal",e:"Entrar",s:"Salir",h:"Hola",v:"Todavía no tienes rutina. Pablo la está preparando.",se:"series",r:"repeticiones",d:"descanso",m:"Marca cada serie al terminarla",b:"Empezar descanso",vi:"Ver vídeo",p:"Parar",ya:"¡Vamos!",mal:"Código incorrecto. Revísalo o pídele uno nuevo a Pablo.",err:"No se ha podido cargar. Comprueba la conexión e inténtalo de nuevo.",demo:"Vista previa: entra con el código DEMO.",n:"Serie",x:"Tu código queda guardado en este dispositivo hasta que pulses Salir.",mu:"Demasiados intentos. Espera 15 minutos."},
-en:{t:"Client area",i:"Enter the code Pablo gave you to see your program.",c:"Personal code",e:"Log in",s:"Log out",h:"Hi",v:"You don’t have a program yet. Pablo is preparing it.",se:"sets",r:"reps",d:"rest",m:"Tick each set when you finish it",b:"Start rest",vi:"Watch video",p:"Stop",ya:"Go!",mal:"Wrong code. Check it or ask Pablo for a new one.",err:"It could not be loaded. Check your connection and try again.",demo:"Preview: log in with the code DEMO.",n:"Set",x:"Your code stays saved on this device until you log out.",mu:"Too many attempts. Wait 15 minutes."}};
+const T={es:{t:"Área de clientes",i:"Escribe el código que te ha dado Pablo para ver tu rutina.",c:"Código personal",e:"Entrar",s:"Salir",h:"Hola",v:"Todavía no tienes rutina. Pablo la está preparando.",se:"series",r:"repeticiones",w:"peso",un:"Unidad de peso",d:"descanso",m:"Marca cada serie al terminarla",b:"Empezar descanso",vi:"Ver vídeo",p:"Parar",ya:"¡Vamos!",mal:"Código incorrecto. Revísalo o pídele uno nuevo a Pablo.",err:"No se ha podido cargar. Comprueba la conexión e inténtalo de nuevo.",demo:"Vista previa: entra con el código DEMO.",n:"Serie",x:"Tu código queda guardado en este dispositivo hasta que pulses Salir.",mu:"Demasiados intentos. Espera 15 minutos."},
+en:{t:"Client area",i:"Enter the code Pablo gave you to see your program.",c:"Personal code",e:"Log in",s:"Log out",h:"Hi",v:"You don’t have a program yet. Pablo is preparing it.",se:"sets",r:"reps",w:"weight",un:"Weight unit",d:"rest",m:"Tick each set when you finish it",b:"Start rest",vi:"Watch video",p:"Stop",ya:"Go!",mal:"Wrong code. Check it or ask Pablo for a new one.",err:"It could not be loaded. Check your connection and try again.",demo:"Preview: log in with the code DEMO.",n:"Set",x:"Your code stays saved on this device until you log out.",mu:"Too many attempts. Wait 15 minutes."}};
 const mem={get(k){try{return localStorage[k]}catch{}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage[k]=v}catch{}}};
 let idi="en",datos=null,dia=0,aviso="",reloj=0,meta=0,audio;
 try{idi=sessionStorage.idioma||idi}catch{}const q=new URLSearchParams(location.search).get("lang");if(T[q])idi=q;if(!T[idi])idi="en";
@@ -18,9 +18,12 @@ function tic(){const f=Math.ceil((meta-Date.now())/1e3);if(f>0){$("tiempo").text
   const m=meta;setTimeout(()=>{if(meta===m)$("crono").hidden=true},4000)}
 $("mas").onclick=()=>{meta=Math.max(meta,Date.now())+15e3;clearInterval(reloj);reloj=setInterval(tic,250);tic()};
 $("fin").onclick=()=>{meta=0;clearInterval(reloj);$("crono").hidden=true};
+// Peso: sale en la unidad que puso Pablo, o en la que elija el cliente, redondeado a 0,5.
+const unidad=x=>{const u=mem.get("unidad");return u==="kg"||u==="lb"?u:x.unidad||"kg"};
+function peso(x){const u=unidad(x),o=x.unidad||"kg",v=u===o?x.peso:Math.round(x.peso*(u==="lb"?2.20462:.453592)*2)/2||.5;return`${v.toLocaleString(idi==="en"?"en-GB":"es-ES")} ${u}`}
 function tarjeta(x,i){
   const e=ejercicio(x.ej,datos.ejercicios,idi==="en"),a=el("article",null,"ej"),d=el("div",null,"dat"),n=el("div",null,"num");
-  for(const[v,k]of[[x.series,"se"],[x.reps||"–","r"],[x.descanso?mmss(x.descanso):"–","d"]]){const c=el("div");c.append(el("b",v),el("span",t(k)));n.append(c)}
+  for(const[v,k]of[[x.series,"se"],[x.reps||"–","r"],...x.peso>0?[[peso(x),"w"]]:[],[x.descanso?mmss(x.descanso):"–","d"]]){const c=el("div");c.append(el("b",v),el("span",t(k)));n.append(c)}
   d.append(el("h2",e.nombre),n);if(x.nota)d.append(el("p",x.nota,"prop"));if(e.claves)d.append(el("p",e.claves,"clav"));
   const s=el("div",null,"ser"),k=`${dia}-${i}-${x.ej}`;s.setAttribute("role","group");s.setAttribute("aria-label",t("m"));
   for(let j=0;j<x.series;j++){const b=el("button",j+1);b.setAttribute("aria-label",`${t("n")} ${j+1}`);const on=()=>(hechas[k]||[]).includes(j);b.setAttribute("aria-pressed",on());
@@ -40,7 +43,10 @@ function pintar(){
   if(!datos.dias.length){z.append(el("p",t("v")));return}
   dia=Math.min(dia,datos.dias.length-1);const p=el("div",null,"pest"),l=el("section",null,"ejs");
   datos.dias.forEach((d,i)=>{const b=el("button",nomDia(d.nombre),"btn alt");b.setAttribute("aria-pressed",i===dia);b.onclick=()=>{dia=i;pintar()};p.append(b)});
-  l.append(...datos.dias[dia].ejercicios.map(tarjeta));z.append(p,l)}
+  const xs=datos.dias[dia].ejercicios,con=xs.filter(x=>x.peso>0);z.append(p);
+  if(con.length){const g=el("div",null,"idioma uni"),us=new Set(con.map(unidad));g.setAttribute("role","group");g.setAttribute("aria-label",t("un"));
+    for(const u of["kg","lb"]){const b=el("button",u);b.setAttribute("aria-pressed",us.size===1&&us.has(u));b.onclick=()=>{mem.set("unidad",u);pintar();document.querySelector(`.uni button:nth-child(${u==="kg"?1:2})`)?.focus()};g.append(b)}z.append(g)}
+  l.append(...xs.map(tarjeta));z.append(l)}
 async function entrar(c){aviso="";try{datos=await api({"x-codigo":limpiar(c)});mem.set("codigo-cliente",limpiar(c));cargarMarcas()}
   catch(e){aviso=e.status===401?"mal":e.status===429?"mu":"err";if(e.status===401)mem.set("codigo-cliente",null)}pintar()}
 $("salir").onclick=()=>{mem.set("codigo-cliente",null);datos=null;aviso="";$("fin").click();pintar()};

@@ -7,6 +7,8 @@ const boton=(txt,f,c="btn alt")=>{const b=el("button",txt,c);b.type="button";b.o
 const confirmar=(txt,seguro,f)=>boton(txt,b=>{b.textContent=seguro;b.onclick=()=>intentar(b,f)});
 const campo=(txt,i,c)=>{const l=el("label",txt,c);l.append(i);return l};
 const entrada=(v,o={})=>Object.assign(el("input"),{value:v??""},o);
+// Los ejercicios nuevos salen con la última unidad elegida.
+let unidad="kg";try{if(localStorage.unidadPanel==="lb")unidad="lb"}catch{}
 const lista=()=>[...new Set([...Object.keys(base),...Object.keys(D.ejercicios)])].map(id=>ejercicio(id,D.ejercicios)).sort((a,b)=>a.grupo.localeCompare(b.grupo,"es")||a.nombre.localeCompare(b.nombre,"es"));
 async function cargar(){D=await pedir()}
 function ir(f){const paso=()=>{sucio=false;pendiente=null;decir("");f();scrollTo(0,0)};
@@ -29,10 +31,12 @@ function editar(id,codigo){
     for(const e of ops){if(e.grupo!==g){g=e.grupo;o=el("optgroup");o.label=g;s.append(o)}o.append(new Option(e.nombre,e.id))}s.value=x.ej;
     s.onchange=()=>{x.ej=s.value;sucio=true};const inp=(k,o)=>{const e=entrada(x[k],o);e.oninput=()=>{x[k]=o?.type==="number"?+e.value:e.value;sucio=true};return e};
     const bt=el("div",null,"bot");bt.append(mini("↑","Subir",()=>mover(d.ejercicios,i,-1)),mini("↓","Bajar",()=>mover(d.ejercicios,i,1)),mini("×","Quitar ejercicio",()=>{d.ejercicios.splice(i,1);cambio()}));
-    r.append(campo("Ejercicio",s,"ancho"),campo("Series",inp("series",{type:"number",min:1,max:20})),campo("Repeticiones",inp("reps",{maxLength:40})),campo("Descanso (s)",inp("descanso",{type:"number",min:0,max:900,step:15})),campo("Nota para el cliente",inp("nota",{maxLength:300}),"an"),bt);return r}
+    const pe=el("div",null,"pe"),ps=entrada(x.peso||"",{type:"number",min:0,max:2000,step:"any",placeholder:"–"}),un=el("select");ps.inputMode="decimal";ps.oninput=()=>{x.peso=+ps.value||0;sucio=true};
+    un.append(new Option("kg"),new Option("lb"));un.value=x.unidad||="kg";un.setAttribute("aria-label","Unidad de peso");un.onchange=()=>{x.unidad=unidad=un.value;try{localStorage.unidadPanel=unidad}catch{}sucio=true};pe.append(campo("Peso",ps),un);
+    r.append(campo("Ejercicio",s,"ancho"),campo("Series",inp("series",{type:"number",min:1,max:20})),campo("Repeticiones",inp("reps",{maxLength:40})),pe,campo("Descanso (s)",inp("descanso",{type:"number",min:0,max:900,step:15})),campo("Nota para el cliente",inp("nota",{maxLength:300}),"an"),bt);return r}
   function pintar(){dd.replaceChildren(...c.dias.map((d,i)=>{const s=el("section",null,"dia"),h=el("div",null,"fila"),n=entrada(d.nombre,{maxLength:60});n.setAttribute("aria-label","Nombre del día");n.oninput=()=>{d.nombre=n.value;sucio=true};
     h.append(n,mini("↑","Subir día",()=>mover(c.dias,i,-1)),mini("↓","Bajar día",()=>mover(c.dias,i,1)),boton("Duplicar",()=>{c.dias.splice(i+1,0,{...structuredClone(d),nombre:"Día "+(c.dias.length+1)});cambio()}),mini("×","Quitar día",()=>{c.dias.splice(i,1);cambio()}));
-    s.append(h,...d.ejercicios.map((x,j)=>linea(d,x,j)),boton("Añadir ejercicio",()=>{d.ejercicios.push({ej:ops[0].id,series:3,reps:"10",descanso:90,nota:""});cambio()}));return s}))}
+    s.append(h,...d.ejercicios.map((x,j)=>linea(d,x,j)),boton("Añadir ejercicio",()=>{d.ejercicios.push({ej:ops[0].id,series:3,reps:"10",peso:0,unidad,descanso:90,nota:""});cambio()}));return s}))}
   pintar();
   const de=el("select");de.append(new Option("Elige un cliente",""));for(const o of D.clientes)if(o.id!==id&&o.dias.length)de.append(new Option(o.nombre,o.id));
   de.onchange=()=>{const o=D.clientes.find(x=>x.id===de.value);if(o){c.dias.push(...structuredClone(o.dias));de.value="";cambio()}};

@@ -20,6 +20,8 @@ const dias = (v) => (Array.isArray(v) ? v : []).slice(0, 14).map((d) => ({
     ej: e.ej,
     series: Math.min(20, Math.max(1, Math.round(Number(e.series)) || 1)),
     reps: txt(e.reps, 40),
+    peso: Math.min(2000, Math.max(0, Math.round(Number(e.peso) * 100) / 100 || 0)), // 0: sin peso
+    unidad: e.unidad === "lb" ? "lb" : "kg",
     descanso: Math.min(900, Math.max(0, Math.round(Number(e.descanso)) || 0)),
     nota: txt(e.nota, 300),
   })),

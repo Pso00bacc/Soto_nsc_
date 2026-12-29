@@ -18,9 +18,9 @@ function animacion(e,f){
   f.classList.add("anim");f.append(v,b);vigia.observe(v)}
 function imagen(e){const f=el("div",null,"foto");
   if(e.foto){const i=el("img");i.src=e.foto;i.alt=e.nombre;f.append(i)}else if(e.base)animacion(e,f);else f.append(el("span",e.nombre));return f}
-const K="demo-area",E=(ej,series,reps,descanso,nota="")=>({ej,series,reps,descanso,nota});
+const K="demo-area",E=(ej,series,reps,descanso,nota="",peso=0)=>({ej,series,reps,descanso,nota,peso,unidad:"kg"});
 const inicial=()=>({ejercicios:{},clientes:[{id:"demo",nombre:"Laura (ejemplo)",activo:true,codigo:"DEMO",nota:"Calienta 5 minutos antes de empezar.",dias:[
- {nombre:"Día 1",ejercicios:[E("sentadilla-goblet",4,"8-10",120,"Baja en 3 segundos"),E("remo-mancuerna",3,"10-12",90),E("press-hombro",3,"10",90),E("plancha",3,"30-40 s",60)]},
+ {nombre:"Día 1",ejercicios:[E("sentadilla-goblet",4,"8-10",120,"Baja en 3 segundos",20),E("remo-mancuerna",3,"10-12",90,"",22.5),E("press-hombro",3,"10",90),E("plancha",3,"30-40 s",60)]},
  {nombre:"Día 2",ejercicios:[E("peso-muerto-rumano",4,"8",120),E("peso-muerto-rumano-una-pierna",3,"8 por lado",90),E("flexiones",3,"8-12",90),E("jalon-pecho",3,"10-12",90),E("bird-dog",3,"8 por lado",45)]},
  {nombre:"Día 3",ejercicios:[E("hip-thrust",4,"10",120),E("zancada-adelante",3,"10 por lado",90),E("elevacion-lateral",3,"12-15",60),E("curl-biceps",3,"12",60),E("triceps-polea",3,"12",60)]}]}]});
 let memoria;const leer=()=>{try{memoria=JSON.parse(localStorage[K])}catch{}return memoria||=inicial()},guardar=d=>{memoria=d;try{localStorage[K]=JSON.stringify(d)}catch{}};
