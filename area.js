@@ -6,9 +6,10 @@ const base=Object.fromEntries(EJERCICIOS.map(e=>[e.id,e]));
 // Junta el ejercicio de la biblioteca base con los cambios guardados en el panel.
 function ejercicio(id,extra={},en=false){
   const b=base[id],x=extra[id]||{},v=(k,es,ing)=>{const s=x[k]??b?.[es]??"";return en&&b&&s===b[es]?b[ing]:s};
-  return{id,base:b,nombre:v("nombre","n","en")||id,grupo:x.grupo??b?.g??"Otros",claves:v("claves","c","ce"),video:x.video||"",foto:x.foto||""}}
+  return{id,en,base:b,nombre:v("nombre","n","en")||id,grupo:x.grupo??b?.g??"Otros",claves:v("claves","c","ce"),video:x.video||"",foto:x.foto||""}}
 function imagen(e){const f=el("div",null,"foto");
-  if(e.foto){const i=el("img");i.src=e.foto;i.alt=e.nombre;f.append(i)}else if(e.base)f.innerHTML=dibujar(e.base);else f.append(el("span",e.nombre));return f}
+  if(e.foto){const i=el("img");i.src=e.foto;i.alt=e.nombre;f.append(i)}else if(e.base){f.innerHTML=dibujar(e.base);const s=f.querySelector(".mov");
+    if(s){const b=el("button",null,"pau"),ver=p=>{b.classList.toggle("on",p);b.setAttribute("aria-label",(e.en?["Pause","Play"]:["Pausar","Reproducir"])[+p]+": "+e.nombre)};b.type="button";let p=false;ver(p);b.onclick=()=>{p=!p;p?s.pauseAnimations():s.unpauseAnimations();ver(p)};f.append(b)}}else f.append(el("span",e.nombre));return f}
 const K="demo-area",E=(ej,series,reps,descanso,nota="")=>({ej,series,reps,descanso,nota});
 const inicial=()=>({ejercicios:{},clientes:[{id:"demo",nombre:"Laura (ejemplo)",activo:true,codigo:"DEMO",nota:"Calienta 5 minutos antes de empezar.",dias:[
  {nombre:"Día 1",ejercicios:[E("sentadilla-goblet",4,"8-10",120,"Baja en 3 segundos"),E("remo-mancuerna",3,"10-12",90),E("press-hombro",3,"10",90),E("plancha",3,"30-40 s",60)]},
