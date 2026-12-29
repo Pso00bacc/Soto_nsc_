@@ -25,7 +25,7 @@ function traducir(raiz=document.body){
     for(const [a,s] of origen.get(e))e.setAttribute(a,t(s))}
 }
 function cambiarIdioma(){
-  document.documentElement.lang=idioma;$("ci").value=idioma;
+  try{sessionStorage.idioma=idioma}catch{}document.documentElement.lang=idioma;$("ci").value=idioma;
   document.title=`${C.nombre}, ${t("entrenador y dietista")}`;
   document.querySelector("meta[name=description]").content=`${document.title}. ${t("Entrenamiento online y presencial, y nutrición online.")}`;
   all("[data-idioma]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.idioma===idioma));
@@ -37,10 +37,15 @@ all("[data-idioma]").forEach(b=>b.addEventListener("click",()=>{idioma=b.dataset
 const foto=(src,alt)=>{const i=el("img");i.src=src;i.alt=alt;i.onerror=()=>i.remove();return i};
 all("[data-foto]").forEach(f=>{const s=C.fotos[f.dataset.foto];if(s)f.replaceChildren(foto(s,["portada","retrato"].includes(f.dataset.foto)?C.nombre:f.dataset.alt||""))});
 
+// En la vista previa, el área de clientes y el panel se abren encima de la web. Publicada, es un enlace normal.
+if(previa)all("[data-area]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const d=$("v-area"),f=d.querySelector("iframe");
+  const ver=u=>{f.src=u+"?lang="+idioma;all("[data-ver]",d).forEach(b=>b.setAttribute("aria-pressed",b.dataset.ver===u))};
+  all("[data-ver]",d).forEach(b=>{b.onclick=()=>ver(b.dataset.ver)});d.querySelector("[data-cerrar]").onclick=()=>d.close();ver("clientes.html");d.showModal()}));
+
 // Ventanas flotantes
 const abrir=d=>{d.showModal();d.onclick=e=>{if(e.target===d)d.close()}};
 all("[data-ventana]").forEach(b=>b.addEventListener("click",()=>abrir($(b.dataset.ventana))));
-all("dialog .btn").forEach(a=>a.addEventListener("click",()=>a.closest("dialog").close()));
+all("dialog.ventana .btn").forEach(a=>a.addEventListener("click",()=>a.closest("dialog").close()));
 
 const red=(txt,h)=>{const a=el("a",txt,"btn alt");a.href=h;a.target="_blank";a.rel="noopener";$("redes").append(a)};
 if(C.whatsapp)red("WhatsApp","https://wa.me/"+C.whatsapp);
