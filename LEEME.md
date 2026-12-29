@@ -7,7 +7,8 @@
 
 - `panel.html`: página privada para crear clientes, montar sus rutinas y editar los ejercicios. Usa la misma clave que `admin.html`.
 - `clientes.html`: donde entra cada cliente con su código. El código solo se ve al crearlo; si se pierde, se genera otro desde el panel.
-- `ejercicios.js`: ejercicios y dibujos de partida. Se cambian desde el panel, no hace falta tocar el archivo.
+- `ejercicios/`: la animación 3D de cada ejercicio (vídeo y primera imagen).
+- `ejercicios.js`: ejercicios de partida. Se cambian desde el panel, no hace falta tocar el archivo.
 - Las rutinas se guardan en Netlify, no en este repositorio. No escribas datos de salud en las notas.
 
 ## Publicación en Netlify

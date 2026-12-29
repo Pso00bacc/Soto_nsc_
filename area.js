@@ -7,14 +7,22 @@ const base=Object.fromEntries(EJERCICIOS.map(e=>[e.id,e]));
 function ejercicio(id,extra={},en=false){
   const b=base[id],x=extra[id]||{},v=(k,es,ing)=>{const s=x[k]??b?.[es]??"";return en&&b&&s===b[es]?b[ing]:s};
   return{id,en,base:b,nombre:v("nombre","n","en")||id,grupo:x.grupo??b?.g??"Otros",claves:v("claves","c","ce"),video:x.video||"",foto:x.foto||""}}
+// La animación solo se carga y se mueve cuando está a la vista. Con "reducir movimiento" empieza parada.
+const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const vigia=new IntersectionObserver(l=>{for(const x of l){const v=x.target;v.dataset.vista=x.isIntersecting?1:"";x.isIntersecting&&!v.dataset.parado?v.play().catch(()=>{}):v.pause()}},{threshold:.25});
+function animacion(e,f){
+  const v=el("video"),b=el("button",null,"pau");v.muted=v.loop=v.playsInline=true;v.setAttribute("muted","");v.preload="none";v.width=720;v.height=640;
+  v.poster=`ejercicios/${e.id}.jpg`;v.src=`ejercicios/${e.id}.mp4`;v.setAttribute("aria-label",e.nombre);if(quieto)v.dataset.parado=1;
+  const ver=()=>{b.classList.toggle("on",v.paused);b.setAttribute("aria-label",(e.en?["Pause","Play"]:["Pausar","Reproducir"])[+v.paused]+": "+e.nombre)};
+  b.type="button";b.onclick=()=>{if(v.paused){v.dataset.parado="";v.play().catch(()=>{})}else{v.dataset.parado=1;v.pause()}};v.onplay=v.onpause=ver;ver();
+  f.classList.add("anim");f.append(v,b);vigia.observe(v)}
 function imagen(e){const f=el("div",null,"foto");
-  if(e.foto){const i=el("img");i.src=e.foto;i.alt=e.nombre;f.append(i)}else if(e.base){f.innerHTML=dibujar(e.base);const s=f.querySelector(".mov");
-    if(s){const b=el("button",null,"pau"),ver=p=>{b.classList.toggle("on",p);b.setAttribute("aria-label",(e.en?["Pause","Play"]:["Pausar","Reproducir"])[+p]+": "+e.nombre)};b.type="button";let p=false;ver(p);b.onclick=()=>{p=!p;p?s.pauseAnimations():s.unpauseAnimations();ver(p)};f.append(b)}}else f.append(el("span",e.nombre));return f}
+  if(e.foto){const i=el("img");i.src=e.foto;i.alt=e.nombre;f.append(i)}else if(e.base)animacion(e,f);else f.append(el("span",e.nombre));return f}
 const K="demo-area",E=(ej,series,reps,descanso,nota="")=>({ej,series,reps,descanso,nota});
 const inicial=()=>({ejercicios:{},clientes:[{id:"demo",nombre:"Laura (ejemplo)",activo:true,codigo:"DEMO",nota:"Calienta 5 minutos antes de empezar.",dias:[
  {nombre:"Día 1",ejercicios:[E("sentadilla-goblet",4,"8-10",120,"Baja en 3 segundos"),E("remo-mancuerna",3,"10-12",90),E("press-hombro",3,"10",90),E("plancha",3,"30-40 s",60)]},
- {nombre:"Día 2",ejercicios:[E("peso-muerto-rumano",4,"8",120),E("flexiones",3,"8-12",90),E("jalon-pecho",3,"10-12",90),E("bird-dog",3,"8 por lado",45)]},
- {nombre:"Día 3",ejercicios:[E("hip-thrust",4,"10",120),E("zancada",3,"10 por lado",90),E("elevacion-lateral",3,"12-15",60),E("curl-biceps",3,"12",60),E("triceps-polea",3,"12",60)]}]}]});
+ {nombre:"Día 2",ejercicios:[E("peso-muerto-rumano",4,"8",120),E("peso-muerto-rumano-una-pierna",3,"8 por lado",90),E("flexiones",3,"8-12",90),E("jalon-pecho",3,"10-12",90),E("bird-dog",3,"8 por lado",45)]},
+ {nombre:"Día 3",ejercicios:[E("hip-thrust",4,"10",120),E("zancada-adelante",3,"10 por lado",90),E("elevacion-lateral",3,"12-15",60),E("curl-biceps",3,"12",60),E("triceps-polea",3,"12",60)]}]}]});
 let memoria;const leer=()=>{try{memoria=JSON.parse(localStorage[K])}catch{}return memoria||=inicial()},guardar=d=>{memoria=d;try{localStorage[K]=JSON.stringify(d)}catch{}};
 const limpiar=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
 const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("").replace(/(.{4})(?=.)/g,"$1-");
