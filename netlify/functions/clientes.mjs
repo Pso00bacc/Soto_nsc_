@@ -14,8 +14,8 @@ const nuevoCodigo = () => [...randomBytes(12)].map((n) => LETRAS[n % 32]).join("
 const txt = (v, max) => limpiar(String(v ?? ""), true).slice(0, max);
 const UUID = /^[0-9a-f-]{36}$/, EJ = /^[a-z0-9-]{1,60}$/;
 
-const dias = (v) => (Array.isArray(v) ? v : []).slice(0, 14).map((d) => ({
-  nombre: txt(d?.nombre, 60) || "Día",
+const entreno = (d, i) => ({
+  nombre: txt(d?.nombre, 60) || "Entreno " + (i + 1),
   ejercicios: (Array.isArray(d?.ejercicios) ? d.ejercicios : []).slice(0, 40).filter((e) => EJ.test(e?.ej)).map((e) => ({
     ej: e.ej,
     series: Math.min(20, Math.max(1, Math.round(Number(e.series)) || 1)),
@@ -25,7 +25,20 @@ const dias = (v) => (Array.isArray(v) ? v : []).slice(0, 14).map((d) => ({
     descanso: Math.min(900, Math.max(0, Math.round(Number(e.descanso)) || 0)),
     nota: txt(e.nota, 300),
   })),
-}));
+});
+// Una rutina son semanas, y cada semana tiene de 2 a 4 entrenos.
+const semanas = (v) => v.slice(0, 24).map((s) => {
+  const l = (Array.isArray(s?.entrenos) ? s.entrenos : []).slice(0, 4);
+  while (l.length < 2) l.push({});
+  return { entrenos: l.map(entreno) };
+});
+// Las rutinas guardadas antes por días pasan a semanas, sin perder ningún día. Igual en area.js.
+const conSemanas = ({ dias = [], ...c }) => {
+  if (c.semanas) return c;
+  const l = dias.map((d) => ({ ...d, nombre: d.nombre.replace(/^D[ií]a (\d+)$/i, "Entreno $1") })), s = [];
+  while (l.length) s.push({ entrenos: l.splice(0, l.length === 5 ? 3 : 4) });
+  return { ...c, semanas: semanas(s) };
+};
 
 export default async (req, context) => {
   const ip = context?.ip;
@@ -36,7 +49,7 @@ export default async (req, context) => {
     return (await Promise.all(blobs.map((b) => leer(b.key)))).filter(Boolean);
   };
   // Nunca sale del servidor la huella del código.
-  const publico = ({ huella: _, ...c }) => c;
+  const publico = ({ huella: _, ...c }) => conSemanas(c);
 
   if (req.method === "GET") {
     const codigo = req.headers.get("x-codigo");
@@ -47,9 +60,10 @@ export default async (req, context) => {
       const c = puntero && (await leer("cliente/" + puntero.id));
       if (!c || !c.activo || c.huella !== huella(codigo)) return json({ error: "Código incorrecto" }, 401);
       await i.olvidar();
-      const usados = [...new Set(c.dias.flatMap((d) => d.ejercicios.map((e) => e.ej)))];
+      const { semanas: s } = conSemanas(c);
+      const usados = [...new Set(s.flatMap((x) => x.entrenos).flatMap((d) => d.ejercicios.map((e) => e.ej)))];
       const extra = (await Promise.all(usados.map((id) => leer("ejercicio/" + id)))).filter(Boolean);
-      return json({ id: c.id, nombre: c.nombre, nota: c.nota, dias: c.dias, ejercicios: Object.fromEntries(extra.map((e) => [e.id, e])) });
+      return json({ id: c.id, nombre: c.nombre, nota: c.nota, semanas: s, ejercicios: Object.fromEntries(extra.map((e) => [e.id, e])) });
     }
     const error = await exigirClave(req, ip);
     if (error) return error;
@@ -71,7 +85,7 @@ export default async (req, context) => {
     const nombre = txt(d.nombre, 80);
     if (!nombre) return json({ error: "Falta el nombre" }, 400);
     const id = randomUUID(), codigo = nuevoCodigo(), h = huella(codigo);
-    await store.setJSON("cliente/" + id, { id, nombre, activo: true, nota: "", dias: [], huella: h });
+    await store.setJSON("cliente/" + id, { id, nombre, activo: true, nota: "", semanas: [], huella: h });
     await store.setJSON("codigo/" + h, { id });
     return json({ id, codigo }, 201);
   }
@@ -93,7 +107,10 @@ export default async (req, context) => {
   const c = UUID.test(d.id) && (await leer("cliente/" + d.id));
   if (!c) return json({ error: "No existe ese cliente" }, 404);
   if (d.accion === "guardar") {
-    await store.setJSON("cliente/" + c.id, { ...c, nombre: txt(d.nombre, 80) || c.nombre, activo: d.activo === true, nota: txt(d.nota, 1000), dias: dias(d.dias) });
+    // Un panel abierto desde antes del cambio a semanas no debe borrar la rutina.
+    if (!Array.isArray(d.semanas)) return json({ error: "El panel se ha actualizado. Recarga la página." }, 400);
+    const { dias: _, ...resto } = c;
+    await store.setJSON("cliente/" + c.id, { ...resto, nombre: txt(d.nombre, 80) || c.nombre, activo: d.activo === true, nota: txt(d.nota, 1000), semanas: semanas(d.semanas) });
     return json({ ok: true });
   }
   if (d.accion === "codigo") {

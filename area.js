@@ -19,19 +19,23 @@ function animacion(e,f){
 function imagen(e){const f=el("div",null,"foto");
   if(e.foto){const i=el("img");i.src=e.foto;i.alt=e.nombre;f.append(i)}else if(e.base)animacion(e,f);else f.append(el("span",e.nombre));return f}
 const K="demo-area",E=(ej,series,reps,descanso,nota="",peso=0)=>({ej,series,reps,descanso,nota,peso,unidad:"kg"});
-const inicial=()=>({ejercicios:{},clientes:[{id:"demo",nombre:"Laura (ejemplo)",activo:true,codigo:"DEMO",nota:"Calienta 5 minutos antes de empezar.",dias:[
- {nombre:"Día 1",ejercicios:[E("sentadilla-goblet",4,"8-10",120,"Baja en 3 segundos",20),E("remo-mancuerna",3,"10-12",90,"",22.5),E("press-hombro",3,"10",90),E("plancha",3,"30-40 s",60)]},
- {nombre:"Día 2",ejercicios:[E("peso-muerto-rumano",4,"8",120),E("peso-muerto-rumano-una-pierna",3,"8 por lado",90),E("flexiones",3,"8-12",90),E("jalon-pecho",3,"10-12",90),E("bird-dog",3,"8 por lado",45)]},
- {nombre:"Día 3",ejercicios:[E("hip-thrust",4,"10",120),E("zancada-adelante",3,"10 por lado",90),E("elevacion-lateral",3,"12-15",60),E("curl-biceps",3,"12",60),E("triceps-polea",3,"12",60)]}]}]});
-let memoria;const leer=()=>{try{memoria=JSON.parse(localStorage[K])}catch{}return memoria||=inicial()},guardar=d=>{memoria=d;try{localStorage[K]=JSON.stringify(d)}catch{}};
+const inicial=()=>{const sem=k=>({entrenos:[
+ {nombre:"Entreno 1",ejercicios:[E("sentadilla-goblet",4,"8-10",120,"Baja en 3 segundos",20+k),E("remo-mancuerna",3,"10-12",90,"",22.5+k),E("press-hombro",3,"10",90,"",12+k),E("plancha",3,"30-40 s",60)]},
+ {nombre:"Entreno 2",ejercicios:[E("peso-muerto-rumano",4,"8",120,"",24+k),E("pasos-laterales-banda",3,"12 por lado",60),E("flexiones",3,"8-12",90),E("jalon-pecho",3,"10-12",90,"",40+k),E("bird-dog",3,"8 por lado",45)]},
+ {nombre:"Entreno 3",ejercicios:[E("hip-thrust",4,"10",120,"",60+k),E("zancada-adelante",3,"10 por lado",90),E("elevacion-lateral",3,"12-15",60,"",6),E("curl-biceps",3,"12",60,"",10),E("triceps-polea",3,"12",60,"",20+k)]}]});
+ return{ejercicios:{},clientes:[{id:"demo",nombre:"Laura (ejemplo)",activo:true,codigo:"DEMO",nota:"Calienta 5 minutos antes de empezar.",semanas:[0,2,4,5].map(sem)}]}};
+// Pasa a semanas las rutinas guardadas por días. Igual en netlify/functions/clientes.mjs.
+function conSemanas({dias=[],...c}){if(c.semanas)return c;const l=dias.map(d=>({...d,nombre:d.nombre.replace(/^D[ií]a (\d+)$/i,"Entreno $1")})),s=[];
+  while(l.length)s.push({entrenos:l.splice(0,l.length===5?3:4)});for(const x of s)while(x.entrenos.length<2)x.entrenos.push({nombre:"Entreno "+(x.entrenos.length+1),ejercicios:[]});return{...c,semanas:s}}
+let memoria;const leer=()=>{try{memoria=JSON.parse(localStorage[K]);memoria.clientes=memoria.clientes.map(conSemanas)}catch{}return memoria||=inicial()},guardar=d=>{memoria=d;try{localStorage[K]=JSON.stringify(d)}catch{}};
 const limpiar=c=>String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
 const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("").replace(/(.{4})(?=.)/g,"$1-");
 // Vista previa: imita al servidor y guarda solo en este navegador.
 async function demo(cab,d){const s=leer();
   if(!d){if(cab["x-codigo"]!=null){const c=s.clientes.find(c=>c.activo&&limpiar(c.codigo)===limpiar(cab["x-codigo"]));if(!c)throw Object.assign(Error("Código incorrecto"),{status:401});return{...c,ejercicios:s.ejercicios}}return structuredClone(s)}
   const c=s.clientes.find(c=>c.id===d.id);let r={ok:true};
-  if(d.accion==="crear"){r={id:crypto.randomUUID(),codigo:nuevoCodigo()};s.clientes.push({id:r.id,codigo:r.codigo,nombre:d.nombre,activo:true,nota:"",dias:[]})}
-  if(d.accion==="guardar")Object.assign(c,{nombre:d.nombre,activo:d.activo,nota:d.nota,dias:d.dias});
+  if(d.accion==="crear"){r={id:crypto.randomUUID(),codigo:nuevoCodigo()};s.clientes.push({id:r.id,codigo:r.codigo,nombre:d.nombre,activo:true,nota:"",semanas:[]})}
+  if(d.accion==="guardar")Object.assign(c,{nombre:d.nombre,activo:d.activo,nota:d.nota,semanas:d.semanas});
   if(d.accion==="codigo")c.codigo=r.codigo=nuevoCodigo();
   if(d.accion==="borrar")s.clientes=s.clientes.filter(x=>x!==c);
   if(d.accion==="ejercicio")s.ejercicios[d.ejercicio.id]=d.ejercicio;

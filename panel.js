@@ -17,7 +17,7 @@ addEventListener("beforeunload",e=>{if(sucio)e.preventDefault()});
 function clientes(){vista="clientes";marcar();
   const f=el("form",null,"fila"),n=entrada("",{placeholder:"Nombre del cliente",required:true,maxLength:80,id:"nuevo"}),b=el("button","Añadir cliente","btn");n.setAttribute("aria-label","Nombre del cliente");f.append(n,b);
   f.onsubmit=e=>{e.preventDefault();intentar(b,async()=>{const r=await pedir({accion:"crear",nombre:n.value});await cargar();editar(r.id,r.codigo)})};
-  const l=el("div",null,"lst");for(const c of D.clientes){const x=boton(c.nombre,()=>editar(c.id),"");x.append(el("small",`${c.dias.length} ${c.dias.length===1?"día":"días"}${c.activo?"":", sin acceso"}`));l.append(x)}
+  const l=el("div",null,"lst");for(const c of D.clientes){const x=boton(c.nombre,()=>editar(c.id),"");x.append(el("small",`${c.semanas.length} ${c.semanas.length===1?"semana":"semanas"}${c.activo?"":", sin acceso"}`));l.append(x)}
   z.replaceChildren(el("h1","Clientes"),f,D.clientes.length?l:el("p","Todavía no hay clientes. Añade el primero.","sua"))}
 function editar(id,codigo){
   const c=structuredClone(D.clientes.find(x=>x.id===id)),ops=lista();
@@ -34,17 +34,32 @@ function editar(id,codigo){
     const pe=el("div",null,"pe"),ps=entrada(x.peso||"",{type:"number",min:0,max:2000,step:"any",placeholder:"–"}),un=el("select");ps.inputMode="decimal";ps.oninput=()=>{x.peso=+ps.value||0;sucio=true};
     un.append(new Option("kg"),new Option("lb"));un.value=x.unidad||="kg";un.setAttribute("aria-label","Unidad de peso");un.onchange=()=>{x.unidad=unidad=un.value;try{localStorage.unidadPanel=unidad}catch{}sucio=true};pe.append(campo("Peso",ps),un);
     r.append(campo("Ejercicio",s,"ancho"),campo("Series",inp("series",{type:"number",min:1,max:20})),campo("Repeticiones",inp("reps",{maxLength:40})),pe,campo("Descanso (s)",inp("descanso",{type:"number",min:0,max:900,step:15})),campo("Nota para el cliente",inp("nota",{maxLength:300}),"an"),bt);return r}
-  function pintar(){dd.replaceChildren(...c.dias.map((d,i)=>{const s=el("section",null,"dia"),h=el("div",null,"fila"),n=entrada(d.nombre,{maxLength:60});n.setAttribute("aria-label","Nombre del día");n.oninput=()=>{d.nombre=n.value;sucio=true};
-    h.append(n,mini("↑","Subir día",()=>mover(c.dias,i,-1)),mini("↓","Bajar día",()=>mover(c.dias,i,1)),boton("Duplicar",()=>{c.dias.splice(i+1,0,{...structuredClone(d),nombre:"Día "+(c.dias.length+1)});cambio()}),mini("×","Quitar día",()=>{c.dias.splice(i,1);cambio()}));
-    s.append(h,...d.ejercicios.map((x,j)=>linea(d,x,j)),boton("Añadir ejercicio",()=>{d.ejercicios.push({ej:ops[0].id,series:3,reps:"10",peso:0,unidad,descanso:90,nota:""});cambio()}));return s}))}
+  // Rutina por semanas: se ve una semana cada vez, con 2, 3 o 4 entrenos.
+  let sem=0;const nuevo=i=>({nombre:"Entreno "+(i+1),ejercicios:[]}),vacia=n=>({entrenos:Array.from({length:n},(_,i)=>nuevo(i))});
+  const poner=(i,s)=>{if(c.semanas.length>=24){decir("Como máximo, 24 semanas.");return}c.semanas.splice(i,0,s);sem=i;cambio()};
+  function cuantos(s){const g=el("div",null,"idioma"),f=el("div",null,"cuan");g.setAttribute("role","group");g.setAttribute("aria-label","Entrenos por semana");
+    for(const n of[2,3,4]){const b=el("button",n);b.type="button";b.setAttribute("aria-pressed",s.entrenos.length===n);
+      b.onclick=()=>{const sobran=s.entrenos.slice(n).some(d=>d.ejercicios.length);
+        if(sobran&&b.dataset.seguro!=="1"){g.querySelectorAll("button").forEach(x=>delete x.dataset.seguro);b.dataset.seguro=1;av.textContent=`Se borrará lo que hay ${s.entrenos.length-n>1?"en los últimos "+(s.entrenos.length-n)+" entrenos":"en el último entreno"}. Pulsa ${n} otra vez para confirmar.`;return}
+        s.entrenos.length=Math.min(s.entrenos.length,n);while(s.entrenos.length<n)s.entrenos.push(nuevo(s.entrenos.length));cambio()};g.append(b)}
+    const av=el("p",null,"sua");av.setAttribute("role","status");f.append(el("span","Entrenos por semana"),g,av);return f}
+  function pintar(){sem=Math.max(0,Math.min(sem,c.semanas.length-1));const s=c.semanas[sem],p=el("div",null,"pest");
+    c.semanas.forEach((_,i)=>{const b=boton("Semana "+(i+1),()=>{sem=i;pintar()});b.setAttribute("aria-pressed",i===sem);p.append(b)});
+    if(!s){dd.replaceChildren(el("h2","Rutina"),el("p","Todavía no hay semanas.","sua"),boton("Crear la primera semana",()=>poner(0,vacia(3)),"btn"));return}
+    const h=el("div",null,"fila");h.append(boton("Duplicar semana",()=>poner(sem+1,structuredClone(s))),boton("Añadir semana vacía",()=>poner(c.semanas.length,vacia(s.entrenos.length))),
+      confirmar("Quitar semana "+(sem+1),"Pulsa otra vez para quitarla",async()=>{c.semanas.splice(sem,1);cambio()}));
+    dd.replaceChildren(el("h2","Rutina"),p,h,cuantos(s),...s.entrenos.map((d,i)=>{const x=el("section",null,"dia"),f=el("div",null,"fila"),n=entrada(d.nombre,{maxLength:60});n.setAttribute("aria-label","Nombre del entreno");n.oninput=()=>{d.nombre=n.value;sucio=true};
+      f.append(n,mini("↑","Subir entreno",()=>mover(s.entrenos,i,-1)),mini("↓","Bajar entreno",()=>mover(s.entrenos,i,1)));
+      x.append(f,...d.ejercicios.map((e,j)=>linea(d,e,j)),boton("Añadir ejercicio",()=>{d.ejercicios.push({ej:ops[0].id,series:3,reps:"10",peso:0,unidad,descanso:90,nota:""});cambio()}));return x}));
+    p.children[sem].scrollIntoView({block:"nearest",inline:"nearest"})}
   pintar();
-  const de=el("select");de.append(new Option("Elige un cliente",""));for(const o of D.clientes)if(o.id!==id&&o.dias.length)de.append(new Option(o.nombre,o.id));
-  de.onchange=()=>{const o=D.clientes.find(x=>x.id===de.value);if(o){c.dias.push(...structuredClone(o.dias));de.value="";cambio()}};
+  const de=el("select");de.append(new Option("Elige un cliente",""));for(const o of D.clientes)if(o.id!==id&&o.semanas.length)de.append(new Option(o.nombre,o.id));
+  de.onchange=()=>{const o=D.clientes.find(x=>x.id===de.value);de.value="";if(!o)return;if(c.semanas.length+o.semanas.length>24){decir("Como máximo, 24 semanas.");return}sem=c.semanas.length;c.semanas.push(...structuredClone(o.semanas));cambio()};
   const okl=el("label",null,"ok");okl.append(act,el("span","Puede entrar con su código"));
   const bar=el("div",null,"barra fila"),ok=boton("Guardar rutina",b=>intentar(b,async()=>{await pedir({accion:"guardar",...c});await cargar();sucio=false;pendiente=null;b.textContent="Guardado";setTimeout(()=>{b.textContent="Guardar rutina"},1800)}),"btn");bar.append(ok);
   const ac=el("div",null,"fila");ac.append(confirmar("Crear código nuevo","El anterior dejará de valer. ¿Seguro?",async()=>{const r=await pedir({accion:"codigo",id});verCod(r.codigo);cod.scrollIntoView({block:"center"})}),confirmar("Borrar cliente","Confirmar borrado",async()=>{await pedir({accion:"borrar",id});await cargar();sucio=false;clientes()}));
   z.replaceChildren(boton("← Clientes",()=>ir(clientes)),el("h1",c.nombre),cod,campo("Nombre",nom),okl,campo("Mensaje general para el cliente",nota),dd,
-    boton("Añadir día",()=>{c.dias.push({nombre:"Día "+(c.dias.length+1),ejercicios:[]});cambio()}),campo("Copiar los días de otro cliente",de),ac,bar);scrollTo(0,0)}
+    campo("Añadir las semanas de otro cliente",de),ac,bar);scrollTo(0,0)}
 function ejercicios(){vista="ejercicios";marcar();const l=el("div",null,"lst");
   for(const e of lista()){const x=boton(e.nombre,()=>ficha(e),"");x.append(el("small",e.grupo+(e.video?", con vídeo":"")));l.append(x)}
   z.replaceChildren(el("h1","Ejercicios"),boton("Crear ejercicio",()=>ficha({id:"",nombre:"",grupo:"",claves:"",video:"",foto:""}),"btn"),l)}
