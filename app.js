@@ -29,6 +29,7 @@ function cambiarIdioma(){
   document.title=`${C.nombre}, ${t("entrenador y dietista")}`;
   document.querySelector("meta[name=description]").content=`${document.title}. ${t("Entrenamiento online y presencial, y nutrición online.")}`;
   all("[data-idioma]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.idioma===idioma));
+  {const v=AVISO[idioma],c=$("condiciones");c.querySelector("summary").textContent=v.titulo;c.querySelector("ul").replaceChildren(...v.puntos.map(p=>el("li",p)))}
   pintar();traducir();
   document.documentElement.style.visibility="";
 }
