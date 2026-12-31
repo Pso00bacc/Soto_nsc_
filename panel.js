@@ -22,27 +22,30 @@ function clientes(){vista="clientes";marcar();
   z.replaceChildren(el("h1","Clientes"),f,D.clientes.length?l:el("p","Todavía no hay clientes. Añade el primero.","sua"))}
 // Progresión: todo lo que ha apuntado un cliente, por ejercicio y del más reciente al más antiguo.
 const num=n=>n.toLocaleString("es-ES",{maximumFractionDigits:1}),dia=f=>new Date(f+"T12:00").toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
-const mas=(n,u)=>`${n>0?"+":"−"}${num(Math.abs(n))}\u00a0${u}`;
-function cambio(a,b){if(!b)return"Primer registro";const l=[],u=a.unidad,x=leerReps(a.reps),y=leerReps(b.reps),rd=n=>Math.round(n*10)/10,q=x.s?"s":"rep.",misma=x.s===y.s,p=a.peso&&b.peso?rd(a.peso-enUnidad(b,u)):0,r=x.y&&y.y&&misma?rd(x.y-y.y):0;if(p)l.push(mas(p,u));if(r)l.push(mas(r,q));
+const mas=(n,u)=>`${n>0?"+":"−"}${num(Math.abs(n))}\u00a0${u==="nivel"&&Math.abs(n)!==1?"niveles":u}`;
+// "nivel" es el número de placa de una máquina sin kilos: no se puede comparar con kg ni con lb.
+const otra=(a,b)=>!!a.peso&&!!b.peso&&(a.unidad==="nivel")!==(b.unidad==="nivel"),kg=(p,u)=>u==="nivel"?`nivel\u00a0${num(p)}`:`${num(p)}\u00a0${u}`;
+const NIV=[[1,"+1"],[2,"+2"],[0,"Igual"],[-1,"−1"]],nivel=n=>n==null?"":n?mas(n,"nivel"):"mismo nivel";
+function cambio(a,b){if(!b)return"Primer registro";if(otra(a,b))return"Otra unidad";const l=[],u=a.unidad,x=leerReps(a.reps),y=leerReps(b.reps),rd=n=>Math.round(n*10)/10,q=x.s?"s":"rep.",misma=x.s===y.s,p=a.peso&&b.peso?rd(a.peso-enUnidad(b,u)):0,r=x.y&&y.y&&misma?rd(x.y-y.y):0;if(p)l.push(mas(p,u));if(r)l.push(mas(r,q));
   // La mejor serie es igual: mira si han cambiado las demás.
   if(!l.length){const n=Math.min(a.series,b.series),s=(v,f)=>v.sets.filter(z=>z.reps||z.peso).slice(0,n).reduce((t,z)=>t+f(z,v.unidad),0),tr=misma?rd(s(a,z=>leerReps(z.reps).y)-s(b,z=>leerReps(z.reps).y)):0,tp=rd(s(a,(z,w)=>enUnidad({peso:z.peso,unidad:w},u))-s(b,(z,w)=>enUnidad({peso:z.peso,unidad:w},u)));if(tr)l.push(mas(tr,q)+" en total");if(Math.abs(tp)>=.5)l.push(mas(tp,u)+" en total")}
   const s=a.series-b.series;if(s)l.push(mas(s,Math.abs(s)===1?"serie":"series"));return l.join(", ")||"Igual"}
 function descargar(c,h){const q=v=>{let s=String(v??"");if(/^[=+\-@\t]/.test(s))s="'"+s;return`"${s.replace(/"/g,'""')}"`},d=v=>v?String(v).replace(".",","):"";
-  const filas=[["Fecha","Ejercicio","Serie","Repeticiones","Peso","Unidad","Series pautadas","Repeticiones pautadas","Peso pautado","Unidad pautada"],...h.flatMap(x=>x.sets.map((s,i)=>[s,i]).filter(([s])=>s.reps||s.peso).map(([s,i])=>[x.fecha,ejercicio(x.ej,D.ejercicios).nombre,i+1,s.reps,d(s.peso),s.peso?x.unidad:"",x.pauta.series,x.pauta.reps,d(x.pauta.peso),x.pauta.peso?x.pauta.unidad:""]))];
+  const filas=[["Fecha","Ejercicio","Serie","Repeticiones","Peso","Unidad","Series pautadas","Repeticiones pautadas","Peso pautado","Unidad pautada"],...h.flatMap(x=>x.sets.map((s,i)=>[s,i]).filter(([s])=>s.reps||s.peso).map(([s,i])=>[x.fecha,ejercicio(x.ej,D.ejercicios).nombre,i+1,s.reps,d(s.peso),s.peso?x.unidad:"",x.pauta.series,x.pauta.reps,x.pauta.nivel!=null?nivel(x.pauta.nivel).replace("\u00a0"," ").replace("+","sube ").replace("−","baja "):d(x.pauta.peso),x.pauta.peso?x.pauta.unidad:""]))];
   const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+filas.map(f=>f.map(q).join(";")).join("\r\n")],{type:"text/csv"}));a.download=`Progresion ${c.nombre.replace(/[^\p{L}\p{N} ]/gu,"")}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 // Lee lo que escribe el cliente: "10", "10,10,8" o "8-10" (la media), "12 por lado" o "40 s". Devuelve cuánto y si son segundos.
 function leerReps(t){t=String(t).toLowerCase();const n=(t.match(/\d+/g)||[]).map(Number);if(!n.length||/\d\s*(min|')/.test(t))return{y:0,s:false};return{y:Math.round(n.reduce((a,b)=>a+b)/n.length*10)/10,s:/\d\s*(s\b|seg|")/.test(t)}}
-const enUnidad=(x,u)=>x.unidad===u?x.peso:x.peso*(u==="lb"?2.20462:.453592);
+const enUnidad=(x,u)=>x.unidad===u?x.peso:x.unidad==="nivel"||u==="nivel"?0:x.peso*(u==="lb"?2.20462:.453592);
 // Gráfica de un ejercicio con las dos líneas: peso en el eje izquierdo y repeticiones (o segundos) en el derecho; abajo, las fechas.
 // El peso ocupa la mitad de arriba y las repeticiones la de abajo: así no se cruzan, porque un cruce entre escalas distintas no significaría nada.
 function grafica(v,nombre){const l=[...v].reverse(),u=v[0].unidad,sg=leerReps(v[0].reps).s,n=l.length;
-  const fr=[["Peso ("+u+")",l.map(x=>enUnidad(x,u)),"kg"],[sg?"Segundos":"Repeticiones",l.map(x=>{const r=leerReps(x.reps);return r.s===sg?r.y:0}),"re"]].filter(f=>f[1].some(y=>y>0));if(!fr.length)return null;
+  const fr=[[u==="nivel"?"Nivel (placa)":"Peso ("+u+")",l.map(x=>enUnidad(x,u)),"kg"],[sg?"Segundos":"Repeticiones",l.map(x=>{const r=leerReps(x.reps);return r.s===sg?r.y:0}),"re"]].filter(f=>f[1].some(y=>y>0));if(!fr.length)return null;
   const S=(t,a,txt)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
   const W=360,x0=42,x1=fr.length>1?W-42:W-14,y0=192,y1=32,alto=y0-y1,X=i=>n<2?(x0+x1)/2:x0+30+(x1-x0-60)*i/(n-1),ver=i=>n<=4||i===0||i===n-1;
   const g=S("svg",{viewBox:`0 0 ${W} 220`,class:"gra",role:"img","aria-label":`${nombre}. `+fr.map(([t,ys])=>`${t}: ${ys.map((y,i)=>`${dia(l[i].fecha)}, ${y?num(y):"sin dato"}`).join("; ")}`).join(". ")}),pts=[];
   fr.forEach(([t,ys,c],b)=>{const p=ys.map((y,i)=>({y,i})).filter(o=>o.y>0),mx=Math.max(...p.map(o=>o.y)),mn=Math.min(...p.map(o=>o.y)),r=Math.max(mx-mn,mx*.2),m=(mx+mn)/2; // margen mínimo del 20 %: un cambio pequeño no parece enorme
     const[ba,ar]=fr.length<2?[.22,.8]:b?[.21,.48]:[.59,.86],esc=r/(ar-ba),lo=m-r/2-ba*esc,Y=y=>y0-alto*(y-lo)/esc;
-    const paso=(c==="kg"?[1,2.5,5,10,25,50,100,250,500]:[1,2,5,10,20,50,100]).find(k=>esc/k<=4.5)||1000,dcha=b>0;
+    const paso=(c==="kg"&&u!=="nivel"?[1,2.5,5,10,25,50,100,250,500]:[1,2,5,10,20,50,100]).find(k=>esc/k<=4.5)||1000,dcha=b>0;
     for(let k=Math.max(0,Math.ceil(lo/paso))*paso;Y(k)>=y1-1;k+=paso){if(!dcha&&Y(k)<y0-4)g.append(S("line",{x1:x0,x2:x1,y1:Y(k),y2:Y(k),class:"rej-g"}));g.append(S("text",{x:dcha?x1+7:x0-7,y:Y(k)+4.5,class:"num-g "+(dcha?"d":"i")},num(k)))}
     g.append(S("circle",{cx:dcha?W-9:9,cy:11,r:5,class:"pt "+c}),S("text",{x:dcha?W-20:20,y:16,class:"num-g "+(dcha?"i":"d")+" tit"},t));
     if(p.length>1)pts.push(S("polyline",{points:p.map(o=>`${X(o.i)},${Y(o.y)}`).join(" "),class:"lin-g "+c}));
@@ -55,13 +58,13 @@ const valor=(s,de,u)=>{const r=leerReps(s.reps),p=s.peso?enUnidad({peso:s.peso,u
 // Lo apuntado va serie a serie. Para la gráfica y la comparación se usa la mejor serie, y "series" es cuántas hizo.
 function resumir(x){if(!x.sets)return{...x,sets:Array.from({length:x.series||1},()=>({reps:x.reps,peso:x.peso}))};
   const l=x.sets.filter(s=>s.reps||s.peso),m=l.reduce((a,b)=>!!b.peso-!!a.peso>0||!!b.peso===!!a.peso&&(valor(b,"kg","kg")-valor(a,"kg","kg")||leerReps(b.reps).y-leerReps(a.reps).y)>0?b:a);return{...x,series:l.length,reps:m.reps,peso:m.peso}}
-const unaSerie=(s,u)=>`${s.reps||"–"}${s.peso?`\u00a0×\u00a0${num(s.peso)}\u00a0${u}`:""}`;
+const unaSerie=(s,u)=>`${s.reps||"–"}${s.peso?`\u00a0×\u00a0${kg(s.peso,u)}`:""}`;
 // 1 mejora, -1 baja, 0 igual, null sin comparación. Manda la mejor serie; si es igual, cuentan todas, comparando el mismo número de series.
-const sentido=v=>{if(v.length<2)return null;const[a,b]=v,x=leerReps(a.reps),y=leerReps(b.reps),u=a.unidad,ig=(p,q,t)=>Math.abs(p-q)<=q*t?0:Math.sign(p-q);if(!!a.peso!==!!b.peso||x.s!==y.s)return null;
+const sentido=v=>{if(v.length<2)return null;const[a,b]=v,x=leerReps(a.reps),y=leerReps(b.reps),u=a.unidad,ig=(p,q,t)=>Math.abs(p-q)<=q*t?0:Math.sign(p-q);if(otra(a,b)||!!a.peso!==!!b.peso||x.s!==y.s)return null;
   const n=Math.min(a.series,b.series),s=w=>w.sets.filter(z=>z.reps||z.peso).slice(0,n).reduce((t,z)=>t+valor(z,w.unidad,u),0);
   return ig(valor(a,u,u),valor(b,b.unidad,u),.01)||(a.peso&&x.s?ig(x.y,y.y,.01):0)||ig(s(a),s(b),.001)||(a.pauta.series===b.pauta.series?Math.sign(a.series-b.series):0)};
 async function progresion(id){const c=D.clientes.find(x=>x.id===id),h=(await pedir({accion:"historial",id})).h.map(resumir).reverse();h.sort((a,b)=>b.fecha.localeCompare(a.fecha));
-  const g=new Map();for(const x of h)g.has(x.ej)?g.get(x.ej).push(x):g.set(x.ej,[x]);const dato=x=>`${x.series||"–"}\u00a0×\u00a0${x.reps||"–"}${x.peso?`, ${num(x.peso)}\u00a0${x.unidad}`:""}`;
+  const g=new Map();for(const x of h)g.has(x.ej)?g.get(x.ej).push(x):g.set(x.ej,[x]);const dato=x=>`${x.series||"–"}\u00a0×\u00a0${x.reps||"–"}${x.nivel!=null?", "+nivel(x.nivel):x.peso?`, ${kg(x.peso,x.unidad)}`:""}`;
   const hizo=x=>{const s=x.sets.map(s=>s.reps||s.peso?unaSerie(s,x.unidad):"–");return s.length>1&&s.every(y=>y===s[0])?dato(x):s.map((y,i)=>`${i+1}.\u00a0\u00a0${y}`).join("\n")};
   // Primero los ejercicios del último ciclo; los que ya no hace, al final.
   const viejo=v=>Date.parse(h[0].fecha)-Date.parse(v[0].fecha)>12096e5?1:0,l=[...g].map(([ej,v])=>({n:ejercicio(ej,D.ejercicios).nombre,v,d:sentido(v)})).sort((a,b)=>viejo(a.v)-viejo(b.v)||a.n.localeCompare(b.n,"es"));
@@ -93,8 +96,13 @@ function editar(id,codigo){
     s.onchange=()=>{x.ej=s.value;sucio=true};const inp=(k,o)=>{const e=entrada(x[k],o);e.oninput=()=>{x[k]=o?.type==="number"?+e.value:e.value;sucio=true};return e};
     const bt=el("div",null,"bot");bt.append(mini("↑","Subir",()=>moverEj(d.ejercicios,i,-1)),mini("↓","Bajar",()=>moverEj(d.ejercicios,i,1)),mini("×","Quitar ejercicio",()=>{const s=d.ejercicios[i+1];if(s&&!x.sup)s.sup=false;d.ejercicios.splice(i,1);tocar()}));
     const pe=el("div",null,"pe"),ps=entrada(x.peso||"",{type:"number",min:0,max:2000,step:"any",placeholder:"–"}),un=el("select");ps.inputMode="decimal";ps.oninput=()=>{x.peso=+ps.value||0;sucio=true};
-    un.append(new Option("kg"),new Option("lb"));un.value=x.unidad||="kg";un.setAttribute("aria-label","Unidad de peso");un.onchange=()=>{x.unidad=unidad=un.value;try{localStorage.unidadPanel=unidad}catch{}sucio=true};pe.append(campo("Peso",ps),un);
-    r.append(campo("Ejercicio",s,"ancho"),campo("Series",inp("series",{type:"number",min:1,max:20})),campo("Repeticiones",inp("reps",{maxLength:40})),pe,sigue?campo("Descanso (s)",entrada("",{disabled:true,placeholder:"Sin",title:"En una superserie se descansa después del último ejercicio"})):campo("Descanso (s)",inp("descanso",{type:"number",min:0,max:900,step:15})),campo("Nota para el cliente",inp("nota",{maxLength:300}),"an"),bt);
+    // "nivel": para máquinas de las que no se sabe el peso. Se dice cuántas placas sube o baja respecto a la última vez.
+    const nv=el("select"),lp=campo("Peso",ps),ln=campo("Peso",nv);for(const[v,t]of NIV)nv.append(new Option(t,v));nv.value=x.nivel??1;nv.onchange=()=>{x.nivel=+nv.value;sucio=true};
+    un.append(new Option("kg"),new Option("lb"),new Option("nivel"));x.unidad||="kg";un.value=x.nivel!=null?"nivel":x.unidad;un.title="Elige nivel si no sabes cuánto pesa cada placa de la máquina";un.setAttribute("aria-label","Unidad de peso");
+    un.onchange=()=>{const n=un.value==="nivel";x.nivel=n?+nv.value:null;x.peso=n?0:+ps.value||0;if(!n){x.unidad=unidad=un.value;try{localStorage.unidadPanel=unidad}catch{}}pe.firstChild.replaceWith(n?ln:lp);sucio=true};pe.append(x.nivel!=null?ln:lp,un);
+    // Pausa: segundos que aguanta la contracción al final de la fase concéntrica, en cada repetición.
+    const pa=el("select");for(const[v,t]of[[0,"Sin"],[1,"1 s"],[2,"2 s"]])pa.append(new Option(t,v));pa.value=x.pausa||0;pa.title="Segundos que aguanta apretando al final de la fase concéntrica, en cada repetición";pa.onchange=()=>{x.pausa=+pa.value;sucio=true};
+    r.append(campo("Ejercicio",s,"ancho"),campo("Series",inp("series",{type:"number",min:1,max:20})),campo("Repeticiones",inp("reps",{maxLength:40})),pe,campo("Pausa",pa),sigue?campo("Descanso (s)",entrada("",{disabled:true,placeholder:"Sin",title:"En una superserie se descansa después del último ejercicio"})):campo("Descanso (s)",inp("descanso",{type:"number",min:0,max:900,step:15})),campo("Nota para el cliente",inp("nota",{maxLength:300}),"an"),bt);
     const a=c.apuntes?.[x.id];if(a)r.append(el("p",`Apuntado por el cliente (${fecha(a.fecha)}): ${resumir(a).sets.map(s=>s.reps||s.peso?unaSerie(s,a.unidad):"–").join("  /  ")}`,"apu"));return r}
   // Rutina por semanas: se ve una semana cada vez, con 2, 3 o 4 entrenos.
   let sem=0;const nuevo=i=>({nombre:"Entreno "+(i+1),ejercicios:[]}),vacia=n=>({entrenos:Array.from({length:n},(_,i)=>nuevo(i))});

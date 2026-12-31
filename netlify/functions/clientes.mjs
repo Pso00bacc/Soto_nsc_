@@ -16,6 +16,7 @@ const UUID = /^[0-9a-f-]{36}$/, EJ = /^[a-z0-9-]{1,60}$/;
 
 const ID = /^[a-z0-9]{8}$/, nuevoId = () => randomBytes(4).toString("hex");
 const kilos = (v) => Math.min(2000, Math.max(0, Math.round(Number(v) * 100) / 100 || 0)); // 0: sin peso
+const NIVELES = [-1, 0, 1, 2];
 const entreno = (d, i) => ({
   nombre: txt(d?.nombre, 60) || "Entreno " + (i + 1),
   ejercicios: (Array.isArray(d?.ejercicios) ? d.ejercicios : []).slice(0, 40).filter((e) => EJ.test(e?.ej)).map((e, j) => ({
@@ -24,8 +25,11 @@ const entreno = (d, i) => ({
     sup: j > 0 && e.sup === true, // superserie: va unido al ejercicio de arriba
     series: Math.min(20, Math.max(1, Math.round(Number(e.series)) || 1)),
     reps: txt(e.reps, 40),
-    peso: kilos(e.peso),
+    // nivel: para máquinas sin kilos claros, cuántas placas sube o baja respecto a la última vez. Sustituye al peso.
+    nivel: NIVELES.includes(e.nivel) ? e.nivel : null,
+    peso: NIVELES.includes(e.nivel) ? 0 : kilos(e.peso),
     unidad: e.unidad === "lb" ? "lb" : "kg",
+    pausa: [1, 2].includes(e.pausa) ? e.pausa : 0, // segundos que aguanta la contracción en cada repetición
     descanso: Math.min(900, Math.max(0, Math.round(Number(e.descanso)) || 0)),
     nota: txt(e.nota, 300),
   })),
@@ -42,7 +46,7 @@ const semanas = (v) => v.slice(0, 24).map((s) => {
 const anotar = (h, e, a, hoy) => {
   const i = h.findLastIndex((x) => x.k === e.id && x.ej === e.ej && Date.parse(hoy) - Date.parse(x.fecha) < 14 * 864e5);
   if (!a) return i < 0 ? h : h.toSpliced(i, 1);
-  const x = { k: e.id, ej: e.ej, fecha: i < 0 ? hoy : h[i].fecha, sets: a.sets, unidad: a.unidad, pauta: { series: e.series, reps: e.reps, peso: e.peso, unidad: e.unidad } };
+  const x = { k: e.id, ej: e.ej, fecha: i < 0 ? hoy : h[i].fecha, sets: a.sets, unidad: a.unidad, pauta: { series: e.series, reps: e.reps, peso: e.peso, unidad: e.unidad, nivel: e.nivel ?? null } };
   return i < 0 ? [...h, x].slice(-5000) : h.with(i, x);
 };
 // Lo que hizo en cada serie, en su orden. Las que deja en blanco al final no se guardan.
@@ -131,7 +135,7 @@ export default async (req, context) => {
     if (!ID.test(d.id) || !abierta) return json({ error: "Este ejercicio ya no se puede apuntar" }, 409);
     const a = (await leer("apuntes/" + c.id))?.a ?? {}, sets = hechas(d.sets);
     const hoy = new Date().toISOString().slice(0, 10);
-    if (sets.length) a[d.id] = { sets, unidad: d.unidad === "lb" ? "lb" : "kg", fecha: hoy };
+    if (sets.length) a[d.id] = { sets, unidad: ["lb", "nivel"].includes(d.unidad) ? d.unidad : "kg", fecha: hoy };
     else delete a[d.id];
     const h = (await leer("historial/" + c.id))?.h ?? [];
     await store.setJSON("historial/" + c.id, { id: c.id, h: anotar(h, abierta, a[d.id], hoy) });
